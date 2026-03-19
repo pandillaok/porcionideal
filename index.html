@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <title>Calculadora de Ración</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background: #27512f;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .calculator-container {
+      background: #f8f2e6;
+      border-radius: 25px;
+      margin: 10px;
+      padding: 30px;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
+      max-width: 550px;
+      width: 100%;
+      height: auto;
+    }
+
+    .logo-container {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    .logo {
+      max-width: 200px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .header {
+      margin-bottom: 30px;
+      text-align: center;
+    }
+
+    .header h1 {
+      color: #27512f;
+      font-size: 1.95rem;
+      background: #27512f;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+
+    .header p {
+      color: #27512f;
+      font-size: 1rem;
+      opacity: 0.8;
+    }
+
+    .input-group {
+      margin-bottom: 25px;
+    }
+
+    .input-group label {
+      display: block;
+      font-weight: 600;
+      color: #27512f;
+      margin-bottom: 12px;
+      font-size: 1.1rem;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 15px 20px;
+      border: 2px solid #94c64d;
+      border-radius: 12px;
+      font-size: 1.1rem;
+      transition: all 0.3s ease;
+      background: white;
+    }
+
+    .input-group input:focus {
+      outline: none;
+      border-color: #ffd100;
+      box-shadow: 0 0 0 3px rgba(255, 209, 0, 0.2);
+      background: white;
+    }
+
+    /* Botones de actividad */
+    .activity-buttons {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .activity-btn {
+      padding: 18px 10px;
+      border: 2px solid transparent;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      font-family: 'Poppins', sans-serif;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      color: #27512f;
+    }
+
+    .activity-btn-baja {
+      background: rgba(148, 198, 77, 0.25);
+    }
+
+    .activity-btn-moderada {
+      background: rgba(255, 128, 0, 0.2);
+    }
+
+    .activity-btn-alta {
+      background: rgba(39, 81, 47, 0.15);
+    }
+
+    .activity-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+    }
+
+    .activity-btn-baja.selected {
+      background: #94c64d;
+      color: white;
+      border-color: #94c64d;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(148, 198, 77, 0.5);
+    }
+
+    .activity-btn-moderada.selected {
+      background: #ff8000;
+      color: white;
+      border-color: #ff8000;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(255, 128, 0, 0.5);
+    }
+
+    .activity-btn-alta.selected {
+      background: #27512f;
+      color: white;
+      border-color: #27512f;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(39, 81, 47, 0.5);
+    }
+
+    .activity-icon {
+      font-size: 2rem;
+      line-height: 1;
+    }
+
+    .calculate-btn {
+      width: 100%;
+      padding: 18px;
+      background: #ff8000;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 1.2rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-bottom: 20px;
+      margin-top: 10px;
+    }
+
+    .calculate-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 30px rgba(255, 128, 0, 0.4);
+    }
+
+    .calculate-btn:disabled {
+      background: #bdc3c7;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .result {
+      display: none;
+      background: #94c64d;
+      color: white;
+      padding: 25px 20px;
+      border-radius: 15px;
+      margin-bottom: 20px;
+      text-align: center;
+      animation: slideIn 0.5s ease;
+    }
+
+    .result.show {
+      display: block;
+    }
+
+    .result-number {
+      font-size: 3rem;
+      font-weight: bold;
+      margin: 10px 0;
+    }
+
+    .result-label {
+      font-size: 1.1rem;
+      opacity: 0.95;
+    }
+
+    .nota-importante {
+      background: #fff9e6;
+      border-left: 4px solid #ffd100;
+      padding: 15px;
+      border-radius: 8px;
+      margin-top: 20px;
+    }
+
+    .nota-importante strong {
+      color: #27512f;
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .nota-importante p {
+      color: #27512f;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    .error-message {
+      color: #e74c3c;
+      font-size: 0.9rem;
+      margin-top: 8px;
+      display: none;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .calculator-container {
+        padding: 25px;
+        margin: 10px;
+      }
+
+      .header h1 {
+        font-size: 1.7rem;
+      }
+
+      .activity-buttons {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .result-number {
+        font-size: 2.5rem;
+      }
+
+      .nota-importante {
+        font-size: 0.85rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="calculator-container">
+    <div class="logo-container">
+      <img class="logo" src="LOGO-01 (1).png" alt="Logo de la empresa">
+    </div>
+
+    <div class="header">
+      <h1>Calculadora de Ración</h1>
+      <p>Calcula la cantidad diaria de alimento</p>
+    </div>
+
+    <div class="input-group">
+      <label for="peso">Peso del perro (kg)</label>
+      <input type="number" id="peso" placeholder="Ingresa el peso en kg" step="0.1" min="0.1" max="100">
+      <div class="error-message" id="peso-error">Por favor ingresa un peso válido</div>
+    </div>
+
+    <div class="input-group">
+      <label>Nivel de Actividad</label>
+      <div class="activity-buttons">
+        <button class="activity-btn activity-btn-baja" data-activity="baja">
+          <div class="activity-icon"><img src="baja.png" alt="Actividad baja" width="55"></div>
+          <div>Baja</div>
+        </button>
+        <button class="activity-btn activity-btn-moderada" data-activity="moderada">
+          <div class="activity-icon"><img src="moderada.png" alt="Actividad moderada" width="55"></div>
+          <div>Moderada</div>
+        </button>
+        <button class="activity-btn activity-btn-alta" data-activity="alta">
+          <div class="activity-icon"><img src="alta.png" alt="Actividad alta" width="55"></div>
+          <div>Alta</div>
+        </button>
+      </div>
+    </div>
+
+    <button class="calculate-btn" type="button" onclick="calcular()">Calcular Cantidad Diaria</button>
+
+    <div class="result" id="resultado">
+      <div class="result-label">Cantidad diaria recomendada:</div>
+      <div class="result-number" id="gramos-resultado">0</div>
+      <div class="result-label">gramos por día</div>
+    </div>
+
+    <div class="nota-importante">
+      <strong>Importante:</strong>
+      <p>Tené en cuenta que esta guía no reemplaza una asesoría profesional. Recomendamos realizar una consulta nutricional personalizada antes de incorporar cualquier producto o hacer cambios en la dieta de tu perro, incluso en animales sin patologías. No todos los productos son aptos para todos los animales, y su uso requiere información adecuada y seguimiento profesional.</p>
+    </div>
+  </div>
+
+  <script>
+    let actividadSeleccionada = null;
+    const pesoInput = document.getElementById('peso');
+
+    const botonesActividad = document.querySelectorAll('.activity-btn');
+
+    botonesActividad.forEach(btn => {
+      btn.addEventListener('click', () => {
+        botonesActividad.forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        actividadSeleccionada = btn.dataset.activity;
+      });
+    });
+
+    pesoInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') calcular();
+    });
+
+    function calcular() {
+      const pesoValor = pesoInput.value.replace(',', '.');
+      const peso = parseFloat(pesoValor);
+      const pesoError = document.getElementById('peso-error');
+      const resultadoDiv = document.getElementById('resultado');
+
+      if (!actividadSeleccionada) {
+        alert('Por favor seleccioná el nivel de actividad');
+        resultadoDiv.classList.remove('show');
+        return;
+      }
+
+      if (!peso || peso <= 0) {
+        pesoError.style.display = 'block';
+        resultadoDiv.classList.remove('show');
+        return;
+      }
+
+      pesoError.style.display = 'none';
+
+      const tablaAlimento = [
+        { peso: 5,  baja: 200, moderada: 230, alta: 270 },
+        { peso: 10, baja: 310, moderada: 380, alta: 450 },
+        { peso: 15, baja: 415, moderada: 490, alta: 610 },
+        { peso: 20, baja: 520, moderada: 610, alta: 760 },
+        { peso: 25, baja: 610, moderada: 720, alta: 890 },
+        { peso: 30, baja: 700, moderada: 830, alta: 1020 }
+      ];
+
+      let gramosDiarios;
+      const exacto = tablaAlimento.find(f => f.peso === peso);
+
+      if (exacto) {
+        gramosDiarios = exacto[actividadSeleccionada];
+      } else {
+        let menor = null, mayor = null;
+        tablaAlimento.forEach(f => {
+          if (f.peso < peso) menor = f;
+          else if (f.peso > peso && !mayor) mayor = f;
+        });
+
+        if (menor && mayor) {
+          const factor = (peso - menor.peso) / (mayor.peso - menor.peso);
+          gramosDiarios = menor[actividadSeleccionada] + (mayor[actividadSeleccionada] - menor[actividadSeleccionada]) * factor;
+        } else if (menor) {
+          const ult = tablaAlimento.length - 1;
+          const pen = tablaAlimento.length - 2;
+          const tasa = (tablaAlimento[ult][actividadSeleccionada] - tablaAlimento[pen][actividadSeleccionada]) / (tablaAlimento[ult].peso - tablaAlimento[pen].peso);
+          gramosDiarios = menor[actividadSeleccionada] + tasa * (peso - menor.peso);
+        } else if (mayor) {
+          const tasa = (tablaAlimento[1][actividadSeleccionada] - tablaAlimento[0][actividadSeleccionada]) / (tablaAlimento[1].peso - tablaAlimento[0].peso);
+          gramosDiarios = mayor[actividadSeleccionada] - tasa * (mayor.peso - peso);
+        } else {
+          const mult = actividadSeleccionada === 'baja' ? 40 : actividadSeleccionada === 'moderada' ? 48 : 56;
+          gramosDiarios = peso * mult;
+        }
+      }
+
+      document.getElementById('gramos-resultado').textContent = Math.round(gramosDiarios);
+      resultadoDiv.classList.add('show');
+    }
+  </script>
+</body>
+
+</html>
